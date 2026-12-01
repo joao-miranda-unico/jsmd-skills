@@ -62,6 +62,8 @@ behaves. Each release is tagged `vX.Y.Z` on `main`, and the tag publishes a
   questions and runs the review and the user's approval, a second subagent delivers only an approved text, and
   the log records what the delivery returned.
 - Shared rule 3 also pins one sha for a repo read with `git show`, outside `deployed`.
+- `pr` checks the branch against its base before writing: unpushed or diverged commits, conflicts, files the
+  base changed too, and sequence-numbered files (such as migrations) that collide with or sit below the base's.
 
 ### Fixed
 
