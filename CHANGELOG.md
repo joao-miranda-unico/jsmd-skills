@@ -22,6 +22,8 @@ behaves. Each release is tagged `vX.Y.Z` on `main`, and the tag publishes a
   and list sessions (a Claude Code background session in its own worktree by default), how a session sends its
   report back, the nudges before escalating, and the minutes between check-ins.
 - Each version tag publishes a GitHub Release whose notes are that version's section of this file.
+- `templates/security.md`: the security pass `review` runs at level 5, and at level 4 when Criticality is high
+  for a security reason: triage by what the diff touches, what slips most, a check list per area, and severity.
 
 ### Changed
 

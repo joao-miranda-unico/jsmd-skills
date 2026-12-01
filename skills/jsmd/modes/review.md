@@ -30,7 +30,7 @@ If the user already gave one (`/jsmd review 4`), use it. Otherwise:
    | 2 Light | Documented standards; run the tests the diff touches |
    | 3 Standard | Read at the pinned sha with callers and tests; boundary questions; a failure scenario per finding |
    | 4 Strict | Runs twice, out of order, concurrently; duplicated rules in other layers or repos; cost and performance of the changed paths; a rollback step that works |
-   | 5 Maximum | A second reviewer with fresh context (another agent or model) told to break it; full suite and benchmarks; security pass on sensitive paths; re-review after fixes |
+   | 5 Maximum | A second reviewer with fresh context (another agent or model) told to break it; full suite and benchmarks; security pass on sensitive paths with `templates/security.md`; re-review after fixes |
 
 Each level includes everything above it.
 
@@ -41,16 +41,18 @@ Each level includes everything above it.
    (`git diff <base> <sha>`, `git show <sha>:<path>`), even if the branch moves.
    - Uncommitted work has no sha: review `git diff <base>` of the working tree, and report it as
      `working tree, not pinned`.
-2. Collect what the chosen level needs: standards (AGENTS.md, CLAUDE.md, lint config, contributing docs, review-criteria files such as `REVIEW.md`), the
+2. At level 4, when Criticality is high for a security reason (auth, personal data, secrets, tenancy), run the
+   security pass of level 5 too.
+3. Collect what the chosen level needs: standards (AGENTS.md, CLAUDE.md, lint config, contributing docs, review-criteria files such as `REVIEW.md`), the
    spec's criteria, and from level 3, callers and tests.
-3. Keep Standards findings (a documented rule broken, with its location) apart from Spec findings (a criterion
+4. Keep Standards findings (a documented rule broken, with its location) apart from Spec findings (a criterion
    missing or wrong, or work nobody asked for).
    - Map each changed file to the criterion it serves, or to direct support of one (its test, its doc). A file
      with neither is a Spec finding: work nobody asked for.
-4. Boundary questions (level 3+): casing, null versus absent, unknown fields dropped silently, wrapped errors
+5. Boundary questions (level 3+): casing, null versus absent, unknown fields dropped silently, wrapped errors
    changing the status code, types written by hand on the other side.
-5. Keep a candidate only if you can write its failure scenario: starting state or input → action → wrong result.
-6. Report: the level and the axis ratings, the pinned sha, then findings by severity as `file:line` · defect in one
+6. Keep a candidate only if you can write its failure scenario: starting state or input → action → wrong result.
+7. Report: the level and the axis ratings, the pinned sha, then findings by severity as `file:line` · defect in one
    sentence · scenario. If you wrote the diff, say so.
 
 ## Re-review

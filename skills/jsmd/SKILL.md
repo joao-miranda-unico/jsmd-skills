@@ -127,7 +127,8 @@ before the first write there. A name in a mode file, such as `GLOSSARY.md` or `.
 
 - `modes/<mode>.md`: one file per mode. Read only the one you run.
 - `templates/`: skeletons the modes fill (spec, ticket, ADR, handoff, PR body, guide, audiences, card, settings,
-  todo, day, week, lead ledger, backlog, brief) and `agents/investigator.md`, the subagent `investigate` and `help` hand checks to.
+  todo, day, week, lead ledger, backlog, brief), the security checklist `review` runs (security), and
+  `agents/investigator.md`, the subagent `investigate` and `help` hand checks to.
 - `scripts/aimem.py`: the optional ai-memory backend for `memory`; `ping` says which store to use.
 - `scripts/todo.py`: records todo events and prints states, working days, nudge steps, and limits as JSON.
 - `scripts/deployed.py`: reads code at the deployed sha only (`ref`, `show`, `grep`, `log`), cited as
