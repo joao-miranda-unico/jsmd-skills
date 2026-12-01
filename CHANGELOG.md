@@ -27,6 +27,8 @@ behaves. Each release is tagged `vX.Y.Z` on `main`, and the tag publishes a
 
 - `pr` checks the branch against its base before writing: unpushed or diverged commits, conflicts, files the
   base changed too, and sequence-numbered files (such as migrations) that collide with or sit below the base's.
+- `pr` looks for other open PRs for the same item (by id and by files, bots' PRs included) and compares them
+  against the item's criteria; `brief` lists an open PR the item does not link under Conflicts.
 
 ## 0.1.0 (2026-11-30)
 
