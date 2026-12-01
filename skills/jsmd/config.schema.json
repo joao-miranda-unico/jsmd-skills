@@ -47,6 +47,10 @@
           "description": "A fact that another agent or session reported. verify: read the primary source before stating it. mark: state it unread, with shared rule 1's marker `(to confirm: <source>)` naming the session or agent that reported it. ask: ask the user whether to verify it.",
           "enum": ["verify", "mark", "ask"]
         },
+        "questions": {
+          "description": "How an interview (grill, config) asks. one: one question per message. rounds: every question that can be asked now, in one message, numbered, each with its recommended answer and one reason; a bare yes accepts them all, and an answer by number settles only that question. Absent: one.",
+          "enum": ["one", "rounds"]
+        },
         "rules": {
           "description": "Situations the options above do not cover, in the user's words.",
           "type": "array",
