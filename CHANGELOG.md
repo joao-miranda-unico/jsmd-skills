@@ -38,6 +38,12 @@ behaves. Each release is tagged `vX.Y.Z` on `main`, and the tag publishes a
 - `handoff` to a receiver that builds adds Scope: the ask quoted, each task tied to the part of the ask it
   serves, out of scope, checks as commands, and the report shape. A task that adds data or behaviour the ask does
   not name becomes a question instead.
+- Shared rule 1: a search across files cites each match with its own file.
+- Shared rule 3: fetch before reading a remote ref, and re-read a claim's files that changed since the sha it was
+  read at before repeating it.
+- Shared rule 12: a subagent's brief points to the project's rule files it must follow.
+- `review` also reads the rule files written for other agents (`.agents/`, `.cursor/rules/`,
+  `.github/copilot-instructions.md`, `GEMINI.md`) as standards.
 
 ## 0.1.0 (2026-11-30)
 

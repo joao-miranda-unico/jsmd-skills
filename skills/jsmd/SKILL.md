@@ -77,12 +77,15 @@ names an environment for acceptance before the merge, `validate` runs there, bef
 
 1. **Cite what you claim.** A claim about code carries `path:line@sha`, with the short sha of the ref you read.
    Mark what you deduced without reading as `(inferred)` and what the repo cannot prove as `(to confirm: who)`.
-   Locate quotes with `scripts/find_quote.py`; a quote it cannot find is not a quote.
+   Locate quotes with `scripts/find_quote.py`; a quote it cannot find is not a quote. A search across files cites
+   each match with its own file; a result merged from several files is not a citation of any one of them.
 2. **Code beats docs.** When a doc, ADR, wiki page, or AGENTS.md disagrees with the code, follow the code and
    report the drift as "`doc` says X, `code` does Y", with both locations.
 3. **Read the ref that runs.** For behaviour in production, read the deployed branch, not the working tree. For a
    repo under `deployed` in the settings, read through `scripts/deployed.py`; otherwise `git show <ref>:<path>`.
-   Say which ref and sha you read.
+   Say which ref and sha you read. Fetch before reading a remote ref. A claim read at an older sha, in this session
+   or in a note, ticket, or handoff, is stale: before repeating it, run `git diff --stat <old sha>..<ref> -- <its
+   files>`, and re-read every file that changed.
 4. **Done means verified.** Report done only after running the check and reading its output. A completion marker,
    a cached test run, a skipped suite, or a check you did not see is not evidence.
 5. **Check before you repeat a side effect.** Before retrying a request, payment, migration, message, or deploy
@@ -103,7 +106,8 @@ names an environment for acceptance before the merge, `validate` runs there, bef
     - It is unrelated: one line at most, in the final report, as a fact and not an offer. Never repeat it.
 12. **Agents read agents in a fixed shape.** When another agent or a script reads a subagent's output, the brief
     names the exact fields or JSON shape and asks for no prose. Treat a reply outside that shape as a failure to
-    rerun or report, not text to interpret.
+    rerun or report, not text to interpret. The brief also points to the project's rule files the subagent must
+    follow: it may start without them.
 
 ## Where artifacts live
 
