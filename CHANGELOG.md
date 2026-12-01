@@ -23,6 +23,11 @@ behaves. Each release is tagged `vX.Y.Z` on `main`, and the tag publishes a
   report back, the nudges before escalating, and the minutes between check-ins.
 - Each version tag publishes a GitHub Release whose notes are that version's section of this file.
 
+### Changed
+
+- `pr` checks the branch against its base before writing: unpushed or diverged commits, conflicts, files the
+  base changed too, and sequence-numbered files (such as migrations) that collide with or sit below the base's.
+
 ## 0.1.0 (2026-11-30)
 
 First versioned release: the `jsmd` skill with 32 modes, the shared rules, personal settings, and eleven scripts.

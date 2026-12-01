@@ -4,19 +4,26 @@ Produces the body of a pull request. Does not create branches, push, or open the
 
 ## Steps
 
-1. Check whether the branch was reviewed (a `review` in this conversation or a review on its PR). If not, write the
+1. Check the branch against its base before writing. The base is the `base` that `scripts/config.py git` prints,
+   else the remote's default branch; fetch first.
+   - Commits not pushed, and whether the remote branch diverged (a rebase that will need a force push).
+   - Conflicts: `git merge-tree --write-tree <base> HEAD`.
+   - Files the base changed since the merge base that the branch changes too.
+   - Sequence-numbered files, such as migrations: a number the base already uses, or one below the base's highest.
+   - Report each problem above the body as a blocker, and write the body only when the user says to go on.
+2. Check whether the branch was reviewed (a `review` in this conversation or a review on its PR). If not, write the
    body anyway and open Evidence with `Not reviewed yet.`
-2. If the repo has a pull request template (for example `.github/pull_request_template.md`), fill it and fit the
+3. If the repo has a pull request template (for example `.github/pull_request_template.md`), fill it and fit the
    three sections below inside it. Otherwise use `templates/pr.md`.
-3. **Summary**: the smallest visual that makes the point. Pick one: call tree, file tree, short pseudo-code,
+4. **Summary**: the smallest visual that makes the point. Pick one: call tree, file tree, short pseudo-code,
    trimmed diff, or a diagram if the host renders it. A reader should get the change without opening the diff.
-4. **Evidence**: before and after. The test that failed and now passes, the command with its output, or a
+5. **Evidence**: before and after. The test that failed and now passes, the command with its output, or a
    screenshot path with how it was taken. "Tests are green" alone is not evidence.
-5. **Merge danger**:
+6. **Merge danger**:
    - One-way or two-way door, and why. Label this as the author's view and invite the reviewer to challenge it.
    - Blast radius: who and what breaks if it is wrong.
    - What to watch after deploy, and the rollback step.
-6. If the diff is too big to review, say so in the body and propose how to split it.
+7. If the diff is too big to review, say so in the body and propose how to split it.
 
 ## Stop when
 
