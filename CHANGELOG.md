@@ -40,6 +40,11 @@ behaves. Each release is tagged `vX.Y.Z` on `main`, and the tag publishes a
 - `go_on` settings: what runs each task (a background subagent, or the `lead` session commands), minutes between
   check-ins, and the limits proposed for a new run.
 - `implement` inside a `go-on` worker takes the class, model, and effort from the brief instead of asking.
+- `artifacts` settings: where the glossary, decision records, specs and tickets, and rejected ideas go, and
+  whether they are committed or kept local (listed in `.git/info/exclude`, in the main checkout), with
+  per-folder overrides. A location the repo's AGENTS.md or CLAUDE.md names still wins. `config.py artifacts`
+  prints the paths in effect, with no exclude pattern for a path the repo already commits; `/jsmd config artifacts`
+  sets them.
 
 ### Changed
 
