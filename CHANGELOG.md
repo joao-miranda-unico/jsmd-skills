@@ -8,6 +8,10 @@ behaves. Each release is tagged `vX.Y.Z` on `main`, and the tag publishes a
 
 ### Added
 
+- `artifacts` settings: where the glossary, decision records, specs and tickets, and rejected ideas go, and
+  whether they are committed or kept local (listed in `.git/info/exclude`, in the main checkout), with
+  per-folder overrides. A location the repo's AGENTS.md or CLAUDE.md names still wins. `config.py artifacts`
+  prints the paths in effect; `/jsmd config artifacts` sets them.
 - `lead` mode: plans the day (and the week on its first working day), opens one agent session per task, then
   relays between the user and the sessions, keeping only each task's state. Writes to trackers, chat, and mail
   go through a subagent after the user's yes.

@@ -107,7 +107,10 @@ names an environment for acceptance before the merge, `validate` runs there, bef
 
 ## Where artifacts live
 
-The project's AGENTS.md or CLAUDE.md overrides these defaults.
+A location the project's AGENTS.md or CLAUDE.md names wins. Otherwise the glossary, decision records, specs and
+tickets, and rejected ideas go where `scripts/config.py artifacts` prints: the user's `artifacts` settings, else the
+defaults below. With `track: local`, add each printed path whose `ignored` is `false` to the printed `exclude` file
+before the first write there. A name in a mode file, such as `GLOSSARY.md` or `.out-of-scope/`, means that location.
 
 | Artifact | Default location |
 |---|---|
@@ -138,7 +141,8 @@ The project's AGENTS.md or CLAUDE.md overrides these defaults.
   the tools that send or draft messages.
 - `config.schema.json`: the settings' shape. `scripts/config.py` prints the path, checks the file, reads a key
   (`get routine`), writes one only when the file stays valid (`set`, `unset`), prints the git habits in effect here
-  and the branch name they give (`git`, `branch`), prints where the repo's backlog files are (`backlog`), prints the always-on reply settings for the session-start hook
+  and the branch name they give (`git`, `branch`), prints where the repo's backlog files are (`backlog`) and where its
+  glossary, decision records, specs, and rejected ideas go (`artifacts`), prints the always-on reply settings for the session-start hook
   (`session`), and prints the extension modes and rules active here (`modes`).
 - `scripts/quiet_run.py`: runs a command and prints a compact summary only when it is never worse than the raw output.
 - `scripts/find_quote.py`: finds an exact quote in files and prints `path:line`, or refuses.

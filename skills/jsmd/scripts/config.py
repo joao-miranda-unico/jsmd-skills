@@ -27,6 +27,12 @@ Commands:
                        state (missing, ours, other), and whether git ignores it; the exclude
                        file that keeps paths out of git for this clone only. In a linked
                        worktree the paths are the main checkout's, so every agent shares one set
+  artifacts [--cwd DIR]
+                       print, as JSON, where the modes write the repo's glossary, decision records,
+                       specs, and rejected ideas: the artifacts section with every matching override
+                       merged in, defaults filled; each path, whether it exists, and whether git
+                       ignores it; the exclude file. With track local the paths are the main
+                       checkout's, otherwise the current worktree's
   modes [--cwd DIR]    print the extension modes and rules, and the conduct settings, active in DIR
                        (default: the current directory); skips a broken extension with a one-line
                        warning, never fails
@@ -60,6 +66,8 @@ GIT_PARTS = ("base", "worktree", "branch", "commit")
 BACKLOG_PARTS = ("dir", "files", "track")
 BACKLOG_FILES = {"todo": "TODO.md", "support": "SUPPORT.md", "actions": "REQUIRE-ACTIONS.md", "ideas": "IDEAS.md"}
 BACKLOG_MARKER = "<!-- jsmd backlog:"
+ARTIFACT_PARTS = ("glossary", "adr", "specs", "out_of_scope", "track")
+ARTIFACTS = {"glossary": "GLOSSARY.md", "adr": "docs/adr", "specs": "docs/specs", "out_of_scope": ".out-of-scope"}
 DEFAULT_WORKTREE_DIR = "../{repo}-worktrees/{branch}"
 DEFAULT_SLUG_WORDS = 5
 BAD_REF = re.compile(r"\.\.|@\{|//|[\x00-\x20\x7f~^:?*\[\\]|^[-/.]|[/.]$|\.lock$|/\.")
@@ -490,6 +498,27 @@ def command_backlog(section: dict | None, cwd: Path) -> int:
     return 0
 
 
+def command_artifacts(section: dict | None, cwd: Path) -> int:
+    found = main_checkout(cwd)
+    if found is None:
+        print(f"{cwd}: not inside a git repo", file=sys.stderr)
+        return 1
+    main_root, common = found
+    habits = in_effect(section or {}, ARTIFACT_PARTS, cwd)
+    track = habits.get("track", "commit")
+    root = main_root if track == "local" else repo_root(cwd).resolve()
+    paths = {kind: root / habits.get(kind, default) for kind, default in ARTIFACTS.items()}
+    print(json.dumps({
+        "configured": section is not None,
+        "root": str(root),
+        "track": track,
+        "exclude": str(common / "info" / "exclude"),
+        "paths": {kind: {"path": str(path), "exists": path.exists(), "ignored": is_ignored(root, path)}
+                  for kind, path in paths.items()},
+    }, indent=2, ensure_ascii=False))
+    return 0
+
+
 def slugify(title: str, words: int) -> str:
     ascii_text = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode("ascii")
     return "-".join(re.findall(r"[a-z0-9]+", ascii_text.lower())[:max(words, 1)])
@@ -584,6 +613,9 @@ def main(argv: list[str] | None = None) -> int:
     backlog = commands.add_parser("backlog", help="print where the repo's backlog files are, and their state")
     backlog.add_argument("--cwd", type=Path, default=Path.cwd(),
                          help="directory inside the repo (default: current)")
+    artifacts = commands.add_parser("artifacts", help="print where the modes write the repo's artifacts")
+    artifacts.add_argument("--cwd", type=Path, default=Path.cwd(),
+                           help="directory inside the repo (default: current)")
     modes = commands.add_parser("modes", help="print the extension modes and rules active here")
     modes.add_argument("--cwd", type=Path, default=Path.cwd(),
                        help="directory to match against each extension's only_in (default: current)")
@@ -602,6 +634,8 @@ def main(argv: list[str] | None = None) -> int:
     data, errors = load(path)
     if args.command == "backlog" and data is None and not errors:
         return command_backlog(None, args.cwd.expanduser())
+    if args.command == "artifacts" and data is None and not errors:
+        return command_artifacts(None, args.cwd.expanduser())
     if data is None and not errors:
         print(f"{path}: no settings file", file=sys.stderr)
         return 1
@@ -617,6 +651,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "backlog":
         return command_backlog(data.get("backlog"), args.cwd.expanduser())
+    if args.command == "artifacts":
+        return command_artifacts(data.get("artifacts"), args.cwd.expanduser())
     if args.command in ("git", "branch"):
         if "git" not in data:
             print("git: not set; run /jsmd config git", file=sys.stderr)

@@ -461,3 +461,47 @@ def test_backlog_calls_a_folder_with_a_file_name_other(run_script, tmp_path):
     (repo / ".jsmd" / "TODO.md").mkdir(parents=True)
     output = json.loads(run_script("config.py", "--file", tmp_path / "none.json", "backlog", "--cwd", repo).stdout)
     assert output["files"]["todo"]["state"] == "other"
+
+
+def test_artifacts_give_the_defaults_in_the_current_worktree(run_script, tmp_path):
+    git_repo(tmp_path)
+    worktree = tmp_path / "wt"
+    output = json.loads(run_script("config.py", "--file", tmp_path / "none.json", "artifacts", "--cwd", worktree).stdout)
+    assert (output["configured"], output["track"], output["root"]) == (False, "commit", str(worktree.resolve()))
+    assert {kind: p["path"] for kind, p in output["paths"].items()} == {
+        kind: str(worktree.resolve() / default) for kind, default in config.ARTIFACTS.items()}
+    assert {p["exists"] for p in output["paths"].values()} == {False}
+
+
+def test_artifacts_local_track_uses_the_main_checkout_and_the_override(run_script, tmp_path):
+    repo = git_repo(tmp_path)
+    (repo / "notes" / "specs").mkdir(parents=True)
+    (repo / ".git" / "info" / "exclude").write_text("/notes/\n", encoding="utf-8")
+    path = write(tmp_path, {"version": 1, "artifacts": {"specs": "docs/specs", "overrides": [
+        {"only_in": [str(repo)], "track": "local", "specs": "notes/specs", "adr": "notes/adr"}]}})
+    output = json.loads(run_script("config.py", "--file", path, "artifacts", "--cwd", tmp_path / "wt").stdout)
+    assert (output["configured"], output["track"], output["root"]) == (True, "local", str(repo.resolve()))
+    specs = output["paths"]["specs"]
+    assert specs == {"path": str(repo.resolve() / "notes" / "specs"), "exists": True, "ignored": True}
+    assert output["paths"]["adr"]["path"].endswith("/notes/adr")
+    assert output["paths"]["glossary"]["ignored"] is False
+    assert output["exclude"] == str((repo / ".git" / "info" / "exclude").resolve())
+
+
+def test_artifacts_refuse_outside_a_repo(run_script, tmp_path):
+    result = run_script("config.py", "--file", tmp_path / "none.json", "artifacts", "--cwd", tmp_path)
+    assert result.returncode == 1 and "not inside a git repo" in result.stderr
+
+
+@pytest.mark.parametrize(("artifacts", "error"), [
+    ({"specs": "../shared"}, "/artifacts/specs: does not match"),
+    ({"adr": "/abs"}, "/artifacts/adr: does not match"),
+    ({"glossary": "~/GLOSSARY.md"}, "/artifacts/glossary: does not match"),
+    ({"track": "push"}, "/artifacts/track: must be one of"),
+    ({"memory": ".memory"}, "/artifacts: unknown key memory"),
+    ({"overrides": [{"specs": "x"}]}, "/artifacts/overrides/0: missing only_in"),
+])
+def test_artifacts_settings_refuse_paths_outside_the_repo(run_script, tmp_path, artifacts, error):
+    result = run_script("config.py", "--file", write(tmp_path, {"version": 1, "artifacts": artifacts}), "check")
+    assert result.returncode == 1
+    assert error in result.stderr
