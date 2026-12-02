@@ -62,6 +62,8 @@ behaves. Each release is tagged `vX.Y.Z` on `main`, and the tag publishes a
   questions and runs the review and the user's approval, a second subagent delivers only an approved text, and
   the log records what the delivery returned.
 - Shared rule 3 also pins one sha for a repo read with `git show`, outside `deployed`.
+- Shared rule 4 asks the same evidence for "it did not happen" as for "done". Rule 7 ties a yes to the state it was
+  asked about: a late yes re-checks first, and a force push pins its lease to the sha shown to the user.
 - `pr` checks the branch against its base before writing: unpushed or diverged commits, conflicts, files the base
   changed too, and sequence-numbered files (such as migrations) that collide with or sit below the base's. It also
   looks for other open PRs for the same item (by id and by files, bots' PRs included) and compares them against the
