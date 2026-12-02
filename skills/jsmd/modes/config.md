@@ -80,7 +80,7 @@ sections; `/jsmd config <section>` goes straight to one, such as `/jsmd config g
     - For `mods`, run `scripts/config.py modes` and show the rows it prints.
     - For `artifacts`, run `scripts/config.py artifacts` and show the four paths, `exists`, `ignored`, and `tracked`.
     - For `reply`, check `scripts/config.py session`; when it prints nothing for a section that is set, point to the
-      session-start hook in the README.
+      session-start hook in the README; for `reply.language`, also to the message hook beside it.
 
 ## Stop when
 
