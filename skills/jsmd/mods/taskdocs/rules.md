@@ -14,7 +14,8 @@ When the item has a folder (`dir` is set), the mode also writes there:
 - `grill` and `spec`: settled criteria, scope, and decisions go to `scope.md` as the `taskdocs` mode's `scope`
   verb says.
 - `implement`: the plan the user approves becomes the next plan version; a plan changed later becomes another.
-- `handoff`: writes `resume.md` as the `resume` verb says, instead of a temp file.
+- `handoff`: writes `resume.md` as the `resume` verb says, instead of a temp file; its Scope section points to
+  `scope.md` instead of repeating it.
 - `todo` state changes, a PR opened or merged, a deploy, and a message sent: one `taskdocs.py log` line each.
 - `comms` drafts about the item go to `drafts/`; evidence gathered by `investigate` or `validate` goes to
   `evidence/`, masked as the `taskdocs` mode says.
